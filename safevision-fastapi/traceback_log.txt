@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "C:\missing person antigravity\safevision-fastapi\main.py", line 1307, in analyze_report
+    asyncio.create_task(realtime_db_manager.broadcast_event("alerts", "INSERT", alert_resp.data[0]))
+NameError: name 'realtime_db_manager' is not defined
