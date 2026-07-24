@@ -53,3 +53,12 @@ dist/
 firebase-admin.json
 *-service-account.json
 
+
+# missing-person-system runtime data
+missing-person-system/snapshots/
+missing-person-system/embeddings/
+missing-person-system/faiss_data/
+missing-person-system/logs/
+missing-person-system/__pycache__/
+missing-person-system/venv/
+
