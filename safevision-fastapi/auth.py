@@ -27,10 +27,19 @@ def _init_firebase():
     try:
         import firebase_admin
         from firebase_admin import credentials
+        import json
+
+        env_cert = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
+        if env_cert:
+            cred_dict = json.loads(env_cert)
+            cred = credentials.Certificate(cred_dict)
+            _firebase_app = firebase_admin.initialize_app(cred)
+            security_logger.info("Firebase Admin initialized with FIREBASE_SERVICE_ACCOUNT environment variable.")
+            return
 
         cred_path = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
         if not cred_path:
-            raise ValueError("GOOGLE_APPLICATION_CREDENTIALS environment variable is not set. Firebase Admin requires a service account JSON.")
+            raise ValueError("FIREBASE_SERVICE_ACCOUNT or GOOGLE_APPLICATION_CREDENTIALS environment variable is not set. Firebase Admin requires a service account JSON.")
         if not os.path.exists(cred_path):
             raise FileNotFoundError(f"Firebase service account file not found at: {cred_path}")
             
