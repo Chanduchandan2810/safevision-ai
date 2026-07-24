@@ -4,10 +4,10 @@ const cspHeader = `
     default-src 'self';
     script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.firebaseapp.com https://*.googleapis.com https://www.gstatic.com;
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-    img-src 'self' blob: data: https://*.supabase.co https://*.supabase.in https://res.cloudinary.com http://localhost:* http://127.0.0.1:*;
+    img-src 'self' blob: data: https://*.supabase.co https://*.supabase.in https://res.cloudinary.com http://localhost:* http://127.0.0.1:* https://safevision-fastapi.onrender.com;
     font-src 'self' data: https://fonts.gstatic.com;
-    connect-src 'self' http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com;
-    media-src 'self' blob: http://localhost:* http://127.0.0.1:*;
+    connect-src 'self' http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://safevision-fastapi.onrender.com wss://safevision-fastapi.onrender.com;
+    media-src 'self' blob: http://localhost:* http://127.0.0.1:* https://safevision-fastapi.onrender.com;
     object-src 'none';
     base-uri 'self';
     form-action 'self';
