@@ -10,8 +10,14 @@ import { useAuth } from '@/context/AuthContext';
 import { ShieldAlert, ArrowRight, Home } from 'lucide-react';
 
 export default function PoliceRejectedPage() {
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const router = useRouter();
+
+  React.useEffect(() => {
+    if (user?.status === 'active') {
+      router.replace('/police/dashboard');
+    }
+  }, [user, router]);
 
   const handleRegisterNew = async (e: React.MouseEvent) => {
     e.preventDefault();
