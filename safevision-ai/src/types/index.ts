@@ -87,6 +87,7 @@ export interface User {
   role: UserRole;
   policeStationId?: string;
   policeStationName?: string;
+  status?: string;
 }
 
 export interface PoliceStation {

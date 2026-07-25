@@ -76,6 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               role: data.role as UserRole,
               policeStationId: data.station_id || undefined,
               policeStationName: stationName,
+              status: data.status,
             });
           } else {
             console.warn('[AuthContext] Supabase profile not found or user suspended.');
@@ -139,6 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: data.role as UserRole,
         policeStationId: data.station_id || undefined,
         policeStationName: stationName,
+        status: data.status,
       };
 
       setUser(userData);

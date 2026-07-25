@@ -30,6 +30,13 @@ export default function AuthGuard({ children, requiredRole }: AuthGuardProps) {
         if (user.role === 'admin') router.replace('/admin/dashboard');
         else if (user.role === 'police') router.replace('/police/dashboard');
         else router.replace('/');
+      } else if (user.role === 'police') {
+        // Role matches, enforce status rules
+        if (user.status === 'pending' || user.status === 'restored') {
+          router.replace('/police/pending');
+        } else if (user.status === 'rejected' || user.status === 'suspended') {
+          router.replace('/police/rejected');
+        }
       }
     }
   }, [user, loading, router, requiredRole]);
