@@ -18,13 +18,36 @@ from pydantic import BaseModel
 from realtime_manager import realtime_db_manager
 
 # Add the pipeline directory to sys.path so we can import the shared AI core
-pipeline_dir = os.environ.get("PIPELINE_DIR")
-if not pipeline_dir:
-    side_by_side = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "missing-person-system"))
-    if os.path.exists(side_by_side):
-        pipeline_dir = side_by_side
-    else:
-        pipeline_dir = r"C:\missing-person-system"
+def _resolve_pipeline_dir() -> str:
+    checked_paths = []
+    
+    # Priority 1: PIPELINE_DIR environment variable
+    env_dir = os.environ.get("PIPELINE_DIR")
+    if env_dir:
+        checked_paths.append(f"PIPELINE_DIR env var: {env_dir}")
+        if os.path.exists(env_dir):
+            return env_dir
+
+    # Priority 2: Sibling missing-person-system directory (Docker / Monorepo structure)
+    sibling_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "missing-person-system"))
+    checked_paths.append(f"Sibling directory: {sibling_dir}")
+    if os.path.exists(sibling_dir):
+        return sibling_dir
+
+    # Priority 3: Hardcoded Windows fallback
+    if os.name == 'nt':
+        win_dir = r"C:\missing-person-system"
+        checked_paths.append(f"Windows fallback: {win_dir}")
+        if os.path.exists(win_dir):
+            return win_dir
+
+    # Priority 4: Fail with clear exception
+    raise RuntimeError(
+        "Could not find missing-person-system directory.\n"
+        "Checked paths:\n" + "\n".join([f" - {p}" for p in checked_paths])
+    )
+
+pipeline_dir = _resolve_pipeline_dir()
 
 if pipeline_dir not in sys.path:
     sys.path.append(pipeline_dir)
@@ -319,6 +342,7 @@ app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        os.environ.get("FRONTEND_URL", "http://localhost:3000"),
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "https://safevision-ai-beta.vercel.app",
@@ -555,8 +579,28 @@ async def mediamtx_watchdog_task():
 # ---------------------------------------------------------------------------
 # Startup
 # ---------------------------------------------------------------------------
+def validate_environment():
+    """Validates that all critical components are configured correctly before starting."""
+    print("[STARTUP] Validating environment...")
+    
+    # 1. Pipeline Directory (Already validated at module load, but confirming here)
+    if not pipeline_dir or not os.path.exists(pipeline_dir):
+        raise RuntimeError("FATAL: pipeline_dir is not valid.")
+        
+    # 2. Firebase Credentials
+    from auth import _init_firebase
+    _init_firebase()
+    print("[STARTUP] Firebase config validated.")
+    
+    # 3. Supabase Configuration
+    from supabase_client import supabase, SUPABASE_URL
+    if not supabase or not SUPABASE_URL:
+        raise ValueError("FATAL: Supabase configuration is missing or invalid.")
+    print("[STARTUP] Supabase config validated.")
+
 @app.on_event("startup")
 async def startup_sync():
+    validate_environment()
     print("Starting initial sync...")
     _run_sync()
     

@@ -3,7 +3,9 @@ import asyncio
 from urllib.parse import quote
 import re
 
-MEDIAMTX_API_URL = "http://127.0.0.1:9997/v3"
+import os
+
+MEDIAMTX_API_URL = os.environ.get("MEDIAMTX_API_URL", "http://127.0.0.1:9997/v3")
 
 def _get_rtsp_url(stream_url: str) -> str:
     clean_url = stream_url.strip().rstrip("/")

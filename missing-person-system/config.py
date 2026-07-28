@@ -2,8 +2,10 @@ import threading
 
 DEBUG_DISPLAY = False
 
-FASTAPI_URL = "http://127.0.0.1:8000"
-SYNC_SERVER_URL = "http://127.0.0.1:8001"
+import os
+
+FASTAPI_URL = os.environ.get("FASTAPI_URL", "http://127.0.0.1:8000")
+SYNC_SERVER_URL = os.environ.get("SYNC_SERVER_URL", "http://127.0.0.1:8001")
 PIPELINE_API_KEY = "2d133c0f07b50080a3eb4ce8b9b7eea7cd4dd5b121031c48d8dff7baf497b491"
 
 SESSION_ID = "001"
