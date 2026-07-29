@@ -12,10 +12,11 @@ services:
     env_file:
       - .env
     environment:
-      # Tell FastAPI to connect to MediaMTX using the internal Docker DNS name
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/safevision-fastapi/firebase-admin.json
       - MEDIAMTX_API_URL=http://mediamtx:9997/v3
     volumes:
       - faiss_data:/app/missing-person-system/faiss_data
+      - /home/chanduchandan200410/safevision-ai/safevision-fastapi/firebase-admin.json:/app/safevision-fastapi/firebase-admin.json:ro
     networks:
       - safevision_net
 
