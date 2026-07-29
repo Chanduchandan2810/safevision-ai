@@ -62,3 +62,9 @@ missing-person-system/logs/
 missing-person-system/__pycache__/
 missing-person-system/venv/
 
+# AI Pipeline runtime data
+ai-pipeline/embeddings/*
+ai-pipeline/snapshots/*
+ai-pipeline/faiss_data/*
+ai-pipeline/logs/*
+ai-pipeline/detections.json

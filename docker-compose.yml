@@ -52,22 +52,26 @@ services:
       - safevision_net
 
   # ---------------------------------------------------------
-  # AI Pipeline (To be added later)
+  # AI Pipeline
   # ---------------------------------------------------------
-  # ai-pipeline:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile.ai
-  #   container_name: safevision-ai
-  #   restart: unless-stopped
-  #   environment:
-  #     - FASTAPI_URL=http://fastapi:8000
-  #   volumes:
-  #     - faiss_data:/app/missing-person-system/faiss_data
-  #   networks:
-  #     - safevision_net
-  #   depends_on:
-  #     - fastapi
+  ai-pipeline:
+    build:
+      context: ./ai-pipeline
+      dockerfile: Dockerfile.ai
+    container_name: safevision-ai
+    restart: unless-stopped
+    expose:
+      - "8001"
+    environment:
+      - FASTAPI_URL=http://fastapi:8000
+      - SYNC_SERVER_URL=http://ai-pipeline:8001
+      - PIPELINE_API_KEY=${PIPELINE_API_KEY:-2d133c0f07b50080a3eb4ce8b9b7eea7cd4dd5b121031c48d8dff7baf497b491}
+    volumes:
+      - ~/.insightface:/root/.insightface
+    networks:
+      - safevision_net
+    depends_on:
+      - fastapi
 
 networks:
   safevision_net:

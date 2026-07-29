@@ -16,3 +16,10 @@ missing-person-system/snapshots/
 missing-person-system/faiss_data/
 missing-person-system/known_faces/
 safevision-ai/
+
+# AI Pipeline runtime data
+ai-pipeline/embeddings/*
+ai-pipeline/snapshots/*
+ai-pipeline/faiss_data/*
+ai-pipeline/logs/*
+ai-pipeline/detections.json
