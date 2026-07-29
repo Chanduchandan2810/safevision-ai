@@ -4,6 +4,19 @@ logLevel: info
 logDestinations: [stdout]
 
 ###############################################
+# Authentication
+authMethod: internal
+authInternalUsers:
+  - user: apiadmin
+    pass: apisecret
+    permissions:
+      - action: api
+  - user: any
+    permissions:
+      - action: publish
+      - action: read
+
+###############################################
 # API
 api: yes
 apiAddress: :9997

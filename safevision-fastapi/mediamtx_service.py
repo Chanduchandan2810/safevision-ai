@@ -6,6 +6,11 @@ import re
 import os
 
 MEDIAMTX_API_URL = os.environ.get("MEDIAMTX_API_URL", "http://127.0.0.1:9997/v3")
+MEDIAMTX_API_USER = os.environ.get("MEDIAMTX_API_USER", "")
+MEDIAMTX_API_PASS = os.environ.get("MEDIAMTX_API_PASS", "")
+
+if not MEDIAMTX_API_USER or not MEDIAMTX_API_PASS:
+    print("STARTUP ERROR: MEDIAMTX_API_USER and MEDIAMTX_API_PASS environment variables are missing! MediaMTX API requests will fail.")
 
 def _get_rtsp_url(stream_url: str) -> str:
     clean_url = stream_url.strip().rstrip("/")
@@ -79,14 +84,15 @@ async def register_path(camera_id: str, stream_url: str) -> bool:
         "sourceProtocol": "tcp"
     }
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(timeout=5.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             res = await client.post(url, json=payload)
             if res.status_code == 200:
+                print(f"Registered MediaMTX path:\n{camera_id}")
                 return True
-            print(f"MediaMTX register_path failed for {camera_id}: [{res.status_code}] {res.text}")
+            print(f"MediaMTX register failed\nStatus: {res.status_code}\nResponse: {res.text}\nCamera: {camera_id}")
             return False
     except Exception as e:
-        print(f"MediaMTX register_path exception for {camera_id}: {e}")
+        print(f"MediaMTX register failed\nStatus: Exception\nResponse: {e}\nCamera: {camera_id}")
         return False
 
 async def update_path(camera_id: str, stream_url: str) -> bool:
@@ -100,7 +106,7 @@ async def update_path(camera_id: str, stream_url: str) -> bool:
         "sourceProtocol": "tcp"
     }
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(timeout=5.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             res = await client.post(url, json=payload)
             if res.status_code == 200:
                 return True
@@ -114,7 +120,7 @@ async def remove_path(camera_id: str):
     path_name = quote(camera_id)
     url = f"{MEDIAMTX_API_URL}/config/paths/{path_name}"
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(timeout=5.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             res = await client.delete(url)
             if res.status_code != 200:
                 print(f"MediaMTX remove_path failed for {camera_id}: [{res.status_code}] {res.text}")
@@ -124,7 +130,7 @@ async def remove_path(camera_id: str):
 async def get_mediamtx_statuses() -> dict | None:
     statuses = {}
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
+        async with httpx.AsyncClient(timeout=2.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             resp = await client.get(f"{MEDIAMTX_API_URL}/paths/list")
             if resp.status_code == 200:
                 items = resp.json().get("items", [])
@@ -144,7 +150,7 @@ def determine_camera_status(camera_id: str, mtx_statuses: dict) -> str:
 
 async def is_mediamtx_alive() -> bool:
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
+        async with httpx.AsyncClient(timeout=2.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             resp = await client.get(f"{MEDIAMTX_API_URL}/paths/list")
             return resp.status_code == 200
     except Exception:
@@ -152,7 +158,7 @@ async def is_mediamtx_alive() -> bool:
 
 async def verify_path_exists(camera_id: str) -> bool:
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
+        async with httpx.AsyncClient(timeout=2.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             resp = await client.get(f"{MEDIAMTX_API_URL}/paths/list")
             if resp.status_code == 200:
                 items = resp.json().get("items", [])
@@ -169,7 +175,7 @@ async def sync_all_cameras(db_cameras: list):
     Creates missing, updates changed, deletes orphans.
     """
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(timeout=5.0, auth=(MEDIAMTX_API_USER, MEDIAMTX_API_PASS)) as client:
             resp = await client.get(f"{MEDIAMTX_API_URL}/config/paths/list")
             mtx_paths = {}
             if resp.status_code == 200:

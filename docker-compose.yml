@@ -23,6 +23,8 @@ services:
     environment:
       - GOOGLE_APPLICATION_CREDENTIALS=/app/safevision-fastapi/firebase-admin.json
       - MEDIAMTX_API_URL=http://mediamtx:9997/v3
+      - MEDIAMTX_API_USER=apiadmin
+      - MEDIAMTX_API_PASS=apisecret
     volumes:
       - faiss_data:/app/missing-person-system/faiss_data
       - /home/chanduchandan200410/safevision-ai/safevision-fastapi/firebase-admin.json:/app/safevision-fastapi/firebase-admin.json:ro
