@@ -22,4 +22,3 @@ webrtcICEServers2: []
 # RTSP
 rtsp: yes
 rtspAddress: :8554
-rtspTransport: automatic
