@@ -76,16 +76,17 @@ async def register_path(camera_id: str, stream_url: str) -> bool:
     payload = {
         "source": rtsp_url,
         "sourceOnDemand": False,
-        "rtspTransport": "tcp",
         "sourceProtocol": "tcp"
     }
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             res = await client.post(url, json=payload)
-            if res.status_code in (200, 400):
+            if res.status_code == 200:
                 return True
+            print(f"MediaMTX register_path failed for {camera_id}: [{res.status_code}] {res.text}")
             return False
-    except Exception:
+    except Exception as e:
+        print(f"MediaMTX register_path exception for {camera_id}: {e}")
         return False
 
 async def update_path(camera_id: str, stream_url: str) -> bool:
@@ -96,26 +97,29 @@ async def update_path(camera_id: str, stream_url: str) -> bool:
     payload = {
         "source": rtsp_url,
         "sourceOnDemand": False,
-        "rtspTransport": "tcp",
         "sourceProtocol": "tcp"
     }
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             res = await client.post(url, json=payload)
-            if res.status_code in (200, 400):
+            if res.status_code == 200:
                 return True
+            print(f"MediaMTX update_path failed for {camera_id}: [{res.status_code}] {res.text}")
             return False
-    except Exception:
+    except Exception as e:
+        print(f"MediaMTX update_path exception for {camera_id}: {e}")
         return False
 
 async def remove_path(camera_id: str):
     path_name = quote(camera_id)
-    url = f"{MEDIAMTX_API_URL}/config/paths/delete/{path_name}"
+    url = f"{MEDIAMTX_API_URL}/config/paths/{path_name}"
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
-            await client.delete(url)
-    except Exception:
-        pass
+            res = await client.delete(url)
+            if res.status_code != 200:
+                print(f"MediaMTX remove_path failed for {camera_id}: [{res.status_code}] {res.text}")
+    except Exception as e:
+        print(f"MediaMTX remove_path exception for {camera_id}: {e}")
 
 async def get_mediamtx_statuses() -> dict | None:
     statuses = {}
