@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safevision-fastapi
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Tell FastAPI to connect to MediaMTX using the internal Docker DNS name
+      - MEDIAMTX_API_URL=http://mediamtx:9997/v3
+    volumes:
+      - faiss_data:/app/missing-person-system/faiss_data
+    networks:
+      - safevision_net
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.19.3
+    container_name: safevision-mediamtx
+    restart: unless-stopped
+    ports:
+      # WebRTC HTTP (WHEP Signaling) - Proxy this via Nginx (HTTPS)
+      - "8889:8889"
+      # WebRTC UDP (Video streaming) - Must be publicly accessible on VM Firewall
+      - "8189:8189/udp"
+      # RTSP (Optional, for direct ingestion if needed)
+      - "8554:8554"
+      # Do NOT expose 9997 to the host to keep the REST API secure
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    networks:
+      - safevision_net
+
+  # ---------------------------------------------------------
+  # AI Pipeline (To be added later)
+  # ---------------------------------------------------------
+  # ai-pipeline:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.ai
+  #   container_name: safevision-ai
+  #   restart: unless-stopped
+  #   environment:
+  #     - FASTAPI_URL=http://fastapi:8000
+  #   volumes:
+  #     - faiss_data:/app/missing-person-system/faiss_data
+  #   networks:
+  #     - safevision_net
+  #   depends_on:
+  #     - fastapi
+
+networks:
+  safevision_net:
+    driver: bridge
+
+volumes:
+  # Persistent volume placeholder for AI FAISS data
+  faiss_data:
