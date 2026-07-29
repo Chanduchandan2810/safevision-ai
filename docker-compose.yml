@@ -1,6 +1,15 @@
 version: '3.8'
 
 services:
+  init-faiss-permissions:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: root
+    command: chown -R appuser:appuser /app/missing-person-system/faiss_data
+    volumes:
+      - faiss_data:/app/missing-person-system/faiss_data
+
   fastapi:
     build:
       context: .
@@ -17,6 +26,9 @@ services:
     volumes:
       - faiss_data:/app/missing-person-system/faiss_data
       - /home/chanduchandan200410/safevision-ai/safevision-fastapi/firebase-admin.json:/app/safevision-fastapi/firebase-admin.json:ro
+    depends_on:
+      init-faiss-permissions:
+        condition: service_completed_successfully
     networks:
       - safevision_net
 
