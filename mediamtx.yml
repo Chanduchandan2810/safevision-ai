@@ -28,8 +28,9 @@ webrtcAddress: :8889
 # The UDP port for streaming media packets. MUST be open on GCP firewall.
 webrtcLocalUDPAddress: :8189
 # Required for WebRTC in production behind NAT (Google Cloud)
-# If left blank, it automatically queries public STUN servers to resolve the public IP.
+# Disabling STUN (ICEServers2: []) requires explicitly defining the public hostname
 webrtcICEServers2: []
+webrtcAdditionalHosts: [ "safevision-api.duckdns.org" ]
 
 ###############################################
 # RTSP
