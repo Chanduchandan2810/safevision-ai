@@ -3,7 +3,7 @@ tracker.py — BoT-SORT per camera. Session-aware global IDs.
 """
 import numpy as np
 from pathlib import Path
-from boxmot import BotSort
+from boxmot import BoTSORT
 from config import REID_MODEL, SESSION_ID
 
 
@@ -16,11 +16,11 @@ class PersonTracker:
         self.last_box_area = {}   # ← ADD THIS LINE
 
         print(f"[{camera_id}] Loading BoT-SORT...")
-        self.tracker = BotSort(
-            reid_weights=Path(REID_MODEL),
+        self.tracker = BoTSORT(
+            model_weights=Path(REID_MODEL),
             device="cpu",
-            half=False,
-            cmc_method="sof",  # Sparse Optical Flow is lightweight and doesn't fail on static CCTV
+            fp16=False,
+            cmc_method="sparseOptFlow",  # Sparse Optical Flow is lightweight and doesn't fail on static CCTV
         )
         print(f"[{camera_id}] Tracker ready!")
 
