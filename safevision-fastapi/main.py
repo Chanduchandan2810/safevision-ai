@@ -1526,8 +1526,6 @@ async def resolve_person(request: Request, person_id: str, payload: ResolvePerso
                 return False
 
         final_cam_id = payload.final_detection_camera_id
-        if not is_valid_uuid(final_cam_id):
-            final_cam_id = None
 
         r_user_id = resolved_by_user_id if is_valid_uuid(resolved_by_user_id) else None
         

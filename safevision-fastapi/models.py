@@ -15,7 +15,7 @@ class ResolvePersonRequest(BaseModel):
     found_location: str = Field(..., min_length=1, max_length=500)
     resolution_notes: str | None = Field(default=None, max_length=2000)
     final_confidence: float | None = None
-    final_detection_camera_id: UUID4 | None = None
+    final_detection_camera_id: str | None = None
     final_snapshot_url: str | None = None
     final_detection_time: datetime | None = None
     resolved_by_user_id: UUID4 | None = None
